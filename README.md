@@ -47,6 +47,12 @@ records the entitlement, it shows up here.
 - 📖 Docs: https://docs.subfay.com
 - 🐛 Issues: https://github.com/subfay/subfay-flutter/issues
 
+## Example app
+
+[`example/`](example/README.md) is a Flutter app that runs each flow on its own screen, with a log of
+every call. Configure, identify and entitlements work today; paywall, purchase, restore and balances
+screens are in place and say they are not in the SDK yet.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
