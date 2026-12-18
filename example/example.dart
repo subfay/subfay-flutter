@@ -1,18 +1,41 @@
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 import 'package:subfay/subfay.dart';
 
 /// Minimal usage of the Subfay Flutter SDK.
 Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   await Subfay.instance.configure(
     apiKey: 'pk_live_xxxxx',
     environment: Environment.production,
   );
 
-  await Subfay.instance.identify(externalUserId: 'user_123');
+  // After your own sign-in, with your stable user id.
+  await Subfay.instance.identify('user_123');
 
-  final hasPremium = await Subfay.instance.hasEntitlement('premium');
-  print('premium: $hasPremium');
+  runApp(const MaterialApp(home: Home()));
+}
 
-  Subfay.instance.entitlementsStream.listen((entitlements) {
-    print('active entitlements: $entitlements');
-  });
+class Home extends StatelessWidget {
+  const Home({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<List<String>>(
+      valueListenable: Subfay.instance.entitlements,
+      builder: (context, keys, _) {
+        if (keys.contains('premium')) {
+          return const Scaffold(body: Center(child: Text('Premium unlocked')));
+        }
+        return Scaffold(
+          body: SubfayPaywall(
+            onPurchase: (result) {
+              if (result is PurchaseSucceeded) debugPrint('Bought');
+            },
+            fallback: const Center(child: Text('No paywall set in the dashboard yet.')),
+          ),
+        );
+      },
+    );
+  }
 }
